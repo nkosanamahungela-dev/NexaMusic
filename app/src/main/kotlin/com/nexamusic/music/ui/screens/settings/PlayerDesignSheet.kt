@@ -556,7 +556,7 @@ private fun designName(d: PlayerDesign) = when (d) {
     PlayerDesign.VINYL -> "Vinyl"
     PlayerDesign.CLOVER -> "Clover"
     PlayerDesign.APPLE_MUSIC -> "Apple Music"
-    PlayerDesign.APPLE_MUSIC_V2 -> "NexaMusic"
+    PlayerDesign.APPLE_MUSIC_V2 -> "Apple Music v2"
 }
 
 private fun backgroundName(style: PlayerBackgroundStyle) = when (style) {
