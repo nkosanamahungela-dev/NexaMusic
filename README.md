@@ -3,6 +3,7 @@
   <h1>NexaMusic</h1>
   <p><strong>An open-source Android music player with a calm, glass-inspired interface.</strong></p>
   <p>
+<img src="https://trendshift.io/api/badge/trendshift/repositories/98501/daily?language=Kotlin" alt="Trendshift: #3 Kotlin repository of the day">
     <a href="https://github.com/nkosanamahungela-dev/NexaMusic/releases">
       <img src="https://img.shields.io/github/v/release/nkosanamahungela-dev/NexaMusic?include_prereleases&display_name=tag&style=for-the-badge&logo=android&logoColor=white" alt="View the latest NexaMusic release">
     </a>
