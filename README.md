@@ -1,5 +1,8 @@
 <div align="center">
   <img src="assets/Nexamusic-banner.png" width="1000" alt="NexaMusic banner">
+  <a href="https://trendshift.io/repositories/98501" target="_blank" rel="noopener noreferrer">
+    <img src="https://trendshift.io/api/badge/trendshift/repositories/98501/daily?language=Kotlin" alt="Trendshift: #3 Kotlin repository of the day">
+  </a>
   <h1>NexaMusic</h1>
   <p><strong>An open-source Android music player with a calm, glass-inspired interface.</strong></p>
   <p>
