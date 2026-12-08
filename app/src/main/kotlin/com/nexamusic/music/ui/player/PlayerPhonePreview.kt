@@ -102,7 +102,7 @@ import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 /** Player designs available in the visual design picker. */
-enum class PlayerDesign { CARD, VINYL, CLOVER, APPLE_MUSIC, APPLE_MUSIC_V2, POD, NEXAMUSIC }
+enum class PlayerDesign { CARD, VINYL, CLOVER, APPLE_MUSIC, APPLE_MUSIC_V2, POD }
 
 /** The track a preview shows: the real one playing, or the last one played. */
 data class PreviewTrack(
@@ -218,11 +218,9 @@ private fun PlayerScreen(
         return
     }
     val v2 = spec.design == PlayerDesign.APPLE_MUSIC_V2
-    val nexamusic = spec.design == PlayerDesign.NEXAMUSIC
-    val hero = nexamusic || spec.design == PlayerDesign.APPLE_MUSIC || (v2 && spec.look == PlayerLook.HERO)
-    // NexaMusic uses BitChord's full-bleed artwork backdrop rather than the classic square sleeve.
-    // The V2 player paints its own artwork-edge gradient for its hero and gradient layouts.
-    val v2OwnBackground = nexamusic || (v2 && (hero || spec.background in setOf(PlayerBackgroundStyle.APPLE_MUSIC, PlayerBackgroundStyle.GRADIENT)))
+    val hero = spec.design == PlayerDesign.APPLE_MUSIC || (v2 && spec.look == PlayerLook.HERO)
+    // NexaMusic uses the full-bleed BitChord artwork treatment. Apple Music V2 keeps its own backdrop.
+    val v2OwnBackground = spec.design == PlayerDesign.APPLE_MUSIC || (v2 && (hero || spec.background in setOf(PlayerBackgroundStyle.APPLE_MUSIC, PlayerBackgroundStyle.GRADIENT)))
     val appleChrome = v2 || spec.design == PlayerDesign.APPLE_MUSIC
     val background = if (spec.design == PlayerDesign.APPLE_MUSIC) PlayerBackgroundStyle.APPLE_MUSIC else spec.background
     val content = if (background == PlayerBackgroundStyle.DEFAULT && !v2) AppTheme.colorScheme.onSurface else Color.White
