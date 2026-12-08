@@ -742,6 +742,17 @@ private fun PlayerV2Content(
                     mediaMetadata?.artists?.firstOrNull()?.id?.let { navController.navigate("artist/$it") }
                 }
             )
+            if (playerState == PlayerInternalState.COVER && !isPreviewOnly) {
+                BitChordLyricPreview(
+                    lyrics = currentLyrics?.lyrics,
+                    trackKey = mediaMetadata?.id,
+                    positionMs = sliderPosition ?: position,
+                    textColor = adaptiveSecondary,
+                    accentColor = adaptivePrimary,
+                    onClick = { playerState = PlayerInternalState.LYRICS },
+                    modifier = Modifier.padding(top = 3.dp),
+                )
+            }
             DjReadout(
                 modifier = Modifier.padding(top = 2.dp)
                     .flamingoChrome(additiveChrome)
