@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -58,8 +59,8 @@ internal fun BitChordLyricPreview(
             source.isBlank() || source == LYRICS_NOT_FOUND -> emptyList()
             source.startsWith("[") -> LyricsUtils.parseLyrics(source)
             else -> source.lineSequence()
-                .map(String::trim)
-                .filter(String::isNotEmpty)
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
                 .mapIndexed { index, line -> LyricsEntry(index * 100L, line) }
                 .toList()
         }
