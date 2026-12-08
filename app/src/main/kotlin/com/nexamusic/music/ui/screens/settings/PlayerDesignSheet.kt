@@ -125,7 +125,7 @@ fun ColumnScope.PlayerDesignSheetContent(onMoreOptions: () -> Unit) {
 
     val design = when {
         playerStyle == PlayerStyle.POD -> PlayerDesign.POD
-        playerStyle == PlayerStyle.NEXAMUSIC -> PlayerDesign.NEXAMUSIC
+        playerStyle == PlayerStyle.NEXAMUSIC -> PlayerDesign.APPLE_MUSIC
         useV2 -> PlayerDesign.APPLE_MUSIC_V2
         background == PlayerBackgroundStyle.APPLE_MUSIC -> PlayerDesign.APPLE_MUSIC
         artworkStyle == PlayerArtworkStyle.VINYL -> PlayerDesign.VINYL
@@ -154,9 +154,6 @@ fun ColumnScope.PlayerDesignSheetContent(onMoreOptions: () -> Unit) {
             PlayerDesign.POD -> {
                 setPlayerStyle(PlayerStyle.POD)
             }
-            PlayerDesign.NEXAMUSIC -> {
-                setPlayerStyle(PlayerStyle.NEXAMUSIC)
-            }
             PlayerDesign.CARD, PlayerDesign.VINYL, PlayerDesign.CLOVER -> {
                 setPlayerStyle(PlayerStyle.DEFAULT)
                 setUseV2(false)
@@ -170,7 +167,7 @@ fun ColumnScope.PlayerDesignSheetContent(onMoreOptions: () -> Unit) {
                 if (leaveAppleBackground) setBackground(PlayerBackgroundStyle.GRADIENT)
             }
             PlayerDesign.APPLE_MUSIC -> {
-                setPlayerStyle(PlayerStyle.DEFAULT)
+                setPlayerStyle(PlayerStyle.NEXAMUSIC)
                 setUseV2(false)
                 setBackground(PlayerBackgroundStyle.APPLE_MUSIC)
             }
@@ -580,10 +577,9 @@ private fun designName(d: PlayerDesign) = when (d) {
     PlayerDesign.CARD -> "Card"
     PlayerDesign.VINYL -> "Vinyl"
     PlayerDesign.CLOVER -> "Clover"
-    PlayerDesign.APPLE_MUSIC -> "Apple Music"
-    PlayerDesign.APPLE_MUSIC_V2 -> "Apple Music v2"
+    PlayerDesign.APPLE_MUSIC -> "NexaMusic"
+    PlayerDesign.APPLE_MUSIC_V2 -> "Apple Music"
     PlayerDesign.POD -> "Pod"
-    PlayerDesign.NEXAMUSIC -> "NexaMusic"
 }
 
 private fun backgroundName(style: PlayerBackgroundStyle) = when (style) {
