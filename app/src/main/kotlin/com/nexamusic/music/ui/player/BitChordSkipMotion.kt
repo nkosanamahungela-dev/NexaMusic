@@ -29,7 +29,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import com.nexamusic.music.R
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -188,16 +188,21 @@ fun PlayerSkipGlyph(
         contentDescription = contentDescription,
         tint = tint,
         modifier = modifier.then(
-            if (settled) Modifier else Modifier.drawWithContent {
-                // Android uses its native vector painter here. Preserve the
-                // upstream conveyor timing/retargeting while animating the
-                // complete glyph without Compose Multiplatform Res resources.
+            if (settled) Modifier else Modifier.graphicsLayer {
+                // Carry the upstream conveyor timing into the Android vector:
+                // the skip glyph travels in the direction of the requested
+                // track change, compresses as the outgoing beat leaves, then
+                // settles with a soft scale/opacity arrival. Retargeting and
+                // tap coalescing remain owned by PlayerSkipMotion above.
                 val pose = playerSkipPose(progress)
+                val direction = if (previous) -1f else 1f
                 val scaleFactor = (0.88f + pose.newScale * 0.12f)
                     .coerceIn(0.88f, 1f)
-                scale(scaleFactor, pivot = center) {
-                    this@drawWithContent.drawContent()
-                }
+                scaleX = scaleFactor
+                scaleY = scaleFactor
+                translationX = direction * size.width * pose.survivorTravel * 0.14f
+                rotationZ = direction * (1f - pose.newScale) * 2.5f
+                alpha = (0.72f + pose.newAlpha * 0.28f).coerceIn(0f, 1f)
             },
         ),
     )
