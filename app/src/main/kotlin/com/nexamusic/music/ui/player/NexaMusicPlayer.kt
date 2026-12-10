@@ -24,6 +24,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -117,6 +119,15 @@ fun NexaMusicPlayer(
     val queueWindows by connection.queueWindows.collectAsStateWithLifecycle()
     val currentWindowIndex by connection.currentWindowIndex.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val reduceMotion = remember(context) {
+        runCatching {
+            Settings.Global.getFloat(
+                context.contentResolver,
+                Settings.Global.ANIMATOR_DURATION_SCALE,
+                1f,
+            ) == 0f
+        }.getOrDefault(false)
+    }
     val database = LocalDatabase.current.get()
     var lyricsRequestTrackId by remember { mutableStateOf<String?>(null) }
 
@@ -153,9 +164,9 @@ fun NexaMusicPlayer(
 
     var position by remember { mutableLongStateOf(connection.player.currentPosition.coerceAtLeast(0L)) }
     var isPlaying by remember { mutableStateOf(connection.player.isPlaying) }
-    val playPauseMotion = rememberPlayerPlayPauseMotion(isPlaying = isPlaying, active = true, reduceMotion = false)
-    val previousSkipMotion = rememberPlayerSkipMotion(active = true, reduceMotion = false)
-    val nextSkipMotion = rememberPlayerSkipMotion(active = true, reduceMotion = false)
+    val playPauseMotion = rememberPlayerPlayPauseMotion(isPlaying = isPlaying, active = true, reduceMotion = reduceMotion)
+    val previousSkipMotion = rememberPlayerSkipMotion(active = true, reduceMotion = reduceMotion)
+    val nextSkipMotion = rememberPlayerSkipMotion(active = true, reduceMotion = reduceMotion)
     var duration by remember { mutableLongStateOf(0L) }
     var showLyrics by remember { mutableStateOf(false) }
     var showQueue by remember { mutableStateOf(false) }
@@ -185,27 +196,12 @@ fun NexaMusicPlayer(
     }
 
     val lyricsText = remember(currentLyrics) { currentLyrics?.lyrics?.trim().orEmpty() }
-    val isSyncedLyrics = remember(lyricsText) {
-        lyricsText.startsWith("[") && lyricsText != LyricsEntity.LYRICS_NOT_FOUND
-    }
     val lyricLines = remember(lyricsText) {
         if (lyricsText.isBlank() || lyricsText == LyricsEntity.LYRICS_NOT_FOUND) {
             emptyList()
         } else {
             runCatching { LyricsUtils.parseLyrics(lyricsText) }.getOrDefault(emptyList())
         }
-    }
-    val lyricsOffset = currentSong?.song?.lyricsOffset?.toLong() ?: 0L
-    val lyricIndex = remember(lyricLines, position, lyricsOffset, isSyncedLyrics) {
-        if (lyricLines.isEmpty() || !isSyncedLyrics) -1
-        else LyricsUtils.findCurrentLineIndex(lyricLines, (position + lyricsOffset).coerceAtLeast(0L))
-    }
-    val lyricText = when {
-        !isSyncedLyrics && lyricLines.isNotEmpty() -> "Open lyrics"
-        lyricLines.getOrNull(lyricIndex)?.text?.isNotBlank() == true -> lyricLines[lyricIndex].text
-        lyricsText == LyricsEntity.LYRICS_NOT_FOUND -> "Lyrics not available"
-        lyricsText.isBlank() -> "Finding synced lyrics…"
-        else -> "♪"
     }
 
     val artworkScale by animateFloatAsState(
@@ -220,19 +216,38 @@ fun NexaMusicPlayer(
     Box(modifier.fillMaxSize().background(Color.Black)) {
         // BitChord's full-bleed artwork treatment: the cover fills the player,
         // while a separate blurred layer gives the controls readable contrast.
-        if (artwork != null) {
-            AsyncImage(
-                model = artwork,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
-                        scaleX = 1.06f * artworkScale
-                        scaleY = 1.06f * artworkScale
-                        alpha = 1f
-                    },
-            )
+        AnimatedContent(
+            targetState = artwork,
+            transitionSpec = {
+                if (reduceMotion) {
+                    fadeIn(tween(120)) togetherWith fadeOut(tween(120))
+                } else {
+                    (fadeIn(tween(520)) + scaleIn(
+                        initialScale = 1.08f,
+                        animationSpec = tween(720, easing = FastOutSlowInEasing),
+                    )) togetherWith
+                        (fadeOut(tween(420)) + scaleOut(
+                            targetScale = 0.94f,
+                            animationSpec = tween(620, easing = FastOutSlowInEasing),
+                        ))
+                }
+            },
+            label = "bitChordArtworkTrackMix",
+        ) { targetArtwork ->
+            if (targetArtwork != null) {
+                AsyncImage(
+                    model = targetArtwork,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .graphicsLayer {
+                            scaleX = 1.06f * artworkScale
+                            scaleY = 1.06f * artworkScale
+                            alpha = 1f
+                        },
+                )
+            }
         }
         Box(
             Modifier.fillMaxSize().background(
@@ -427,35 +442,29 @@ fun NexaMusicPlayer(
                     }
                 }
 
-                // One-line synced lyric preview. Track-keyed AnimatedContent prevents
-                // stale lines from flashing when the queue advances.
+                // BitChord-derived karaoke preview: the shared lyric renderer
+                // highlights timestamped words on the frame clock without
+                // forcing the full player to recompose on every lyric tick.
                 Box(
                     Modifier
                         .fillMaxWidth()
-                        .height(48.dp)
+                        .height(64.dp)
                         .clickable { showLyrics = true }
-                        .padding(top = 12.dp, bottom = 8.dp),
+                        .padding(top = 8.dp, bottom = 4.dp),
                     contentAlignment = Alignment.CenterStart,
                 ) {
-                    AnimatedContent(
-                        targetState = metadata?.id to lyricText,
-                        transitionSpec = {
-                            (fadeIn(tween(220, delayMillis = 35)) +
-                                slideInVertically(tween(300, easing = FastOutSlowInEasing)) { it / 3 }) togetherWith
-                                (fadeOut(tween(180)) +
-                                    slideOutVertically(tween(260, easing = FastOutSlowInEasing)) { -it / 3 })
-                        },
-                        label = "bitChordSyncedLyricStrip",
-                    ) { target ->
-                        Text(
-                            text = target.second,
-                            style = MaterialTheme.typography.titleMedium.copy(lineHeight = 23.sp),
-                            color = Color.White.copy(alpha = 0.88f),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
+                    PlayerLyricLine(
+                        modifier = Modifier.fillMaxWidth(),
+                        positionProvider = { position },
+                        onOpenLyrics = { showLyrics = true },
+                        textStyle = MaterialTheme.typography.titleMedium.copy(
+                            lineHeight = 26.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        ),
+                        textColor = Color.White.copy(alpha = 0.94f),
+                        isVisible = true,
+                        enabledOverride = true,
+                    )
                 }
 
                 BitChordThinSlider(
