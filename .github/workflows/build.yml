@@ -21,6 +21,10 @@ jobs:
     name: Build Universal GMS Debug
     runs-on: ubuntu-latest
     if: github.actor != 'dependabot[bot]'
+    env:
+      # Keep only a boolean in the job environment; the API token is passed
+      # directly to the Appetize action below.
+      APPETIZE_TOKEN_CONFIGURED: ${{ secrets.APPETIZE_API_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -50,14 +54,14 @@ jobs:
         run: |
           mkdir -p ~/.android
           if [[ ! -f ~/.android/debug.keystore ]]; then
-            keytool -genkey -v \
-              -keystore ~/.android/debug.keystore \
-              -storepass android \
-              -alias androiddebugkey \
-              -keypass android \
-              -keyalg RSA \
-              -keysize 2048 \
-              -validity 10000 \
+            keytool -genkey -v \\
+              -keystore ~/.android/debug.keystore \\
+              -storepass android \\
+              -alias androiddebugkey \\
+              -keypass android \\
+              -keyalg RSA \\
+              -keysize 2048 \\
+              -validity 10000 \\
               -dname "CN=Android Debug,O=Android,C=US"
           fi
 
@@ -74,3 +78,28 @@ jobs:
         with:
           name: nexamusic-universal-gms-debug
           path: nexamusic-universal-gms-debug.apk
+
+      # Pull requests still build and publish the normal GitHub artifact.
+      # Browser preview uploads happen only after the Appetize token is configured.
+      - name: Upload APK to Appetize
+        id: appetize-preview
+        if: github.event_name != 'pull_request' && env.APPETIZE_TOKEN_CONFIGURED == 'true'
+        uses: appetizeio/github-action-appetize@v1.1.0
+        with:
+          apiToken: ${{ secrets.APPETIZE_API_TOKEN }}
+          publicKey: ${{ secrets.APPETIZE_PUBLIC_KEY }}
+          appFile: nexamusic-universal-gms-debug.apk
+          platform: android
+          note: NexaMusic ${{ github.sha }}
+
+      - name: Add browser preview link to workflow summary
+        if: steps.appetize-preview.outputs.publicKey != ''
+        run: |
+          echo "## NexaMusic browser preview" >> "$GITHUB_STEP_SUMMARY"
+          echo "Open the Android build in your browser: https://appetize.io/app/${{ steps.appetize-preview.outputs.publicKey }}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Explain how to enable browser preview
+        if: github.event_name != 'pull_request' && env.APPETIZE_TOKEN_CONFIGURED != 'true'
+        run: |
+          echo "## Browser preview not enabled yet" >> "$GITHUB_STEP_SUMMARY"
+          echo "Add the APPETIZE_API_TOKEN repository secret to enable automatic browser previews. Optionally add APPETIZE_PUBLIC_KEY to update one existing Appetize app." >> "$GITHUB_STEP_SUMMARY"
