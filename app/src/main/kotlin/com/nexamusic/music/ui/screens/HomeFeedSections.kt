@@ -308,6 +308,7 @@ internal fun LazyListScope.dailyDiscoverSection(
             val title = stringResource(R.string.your_daily_discover)
             NavigationTitle(
                 title = title,
+                modifier = Modifier.animateItem(),
                 onPlayAllClick = {
                     val queueItems = discoverList.mapNotNull {
                         (it.recommendation as? SongItem)?.toMediaMetadata()
