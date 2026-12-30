@@ -203,7 +203,7 @@ fun HomeHeroCard(
                 .background(
                     Brush.verticalGradient(
                         0.35f to Color.Transparent,
-                        1f to Color.Black.copy(alpha = 0.62f),
+                        1f to Color.Black.copy(alpha = 0.78f),
                     )
                 ),
         )
@@ -215,7 +215,7 @@ fun HomeHeroCard(
         ) {
             Text(
                 text = title,
-                style = AppTheme.typography.headlineSmall,
+                style = AppTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = Color.White,
                 maxLines = 1,
