@@ -573,6 +573,31 @@ fun HomeScreen(
                         )
                     },
                 ) {
+                    // Match the Windows Listen Now header with the original NexaMusic wordmark.
+                    item(key = "home_brand_header", contentType = "home_brand_header") {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = AppPage.Gutter)
+                                .padding(top = 4.dp, bottom = 2.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.nexamusic_wordmark),
+                                contentDescription = stringResource(R.string.app_name),
+                                tint = AppTheme.colorScheme.onBackground,
+                                modifier = Modifier
+                                    .width(104.dp)
+                                    .height(69.dp),
+                            )
+                            Text(
+                                text = stringResource(R.string.listen_now),
+                                style = AppTheme.typography.displayLarge,
+                                color = AppTheme.colorScheme.onBackground,
+                            )
+                        }
+                    }
+
                     // Apple Music's "Transfer music" card, pointed at our one import path:
                     // signing in to YouTube Music. Gone for good once dismissed or signed in.
                     if (
