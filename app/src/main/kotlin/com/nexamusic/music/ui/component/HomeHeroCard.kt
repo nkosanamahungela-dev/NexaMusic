@@ -233,7 +233,7 @@ fun HomeHeroCard(
                 modifier = Modifier.padding(top = AppleTokens.ItemGap),
             ) {
                 HeroPill(
-                    iconRes = R.drawable.play,
+                    iconRes = R.drawable.nexa_play,
                     label = stringResource(R.string.play),
                     onClick = onPlay,
                 )
