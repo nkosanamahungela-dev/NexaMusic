@@ -78,12 +78,41 @@ fun NexaMusicTheme(
     }
     val baseColorScheme = remember(iosColors) { iosColorScheme(iosColors) }
 
+    // Android adopts the Windows desktop palette: neutral charcoal surfaces, white dark-mode
+    // controls, warm daylight surfaces, and NexaMusic rose for selected/navigation accents.
+    val windowsColorScheme = remember(baseColorScheme, darkTheme, pureBlack) {
+        val background = if (darkTheme) {
+            if (pureBlack) Color.Black else Color(0xFF202020)
+        } else Color(0xFFF7F8FB)
+        val surface = if (darkTheme) {
+            if (pureBlack) Color.Black else Color(0xFF0D0D0F)
+        } else Color.White
+        val raised = if (darkTheme) Color(0xFF1C1C1E) else Color(0xFFEDEFF4)
+        val foreground = if (darkTheme) Color.White else Color(0xFF1B1C20)
+        val secondary = if (darkTheme) Color(0xFF8E8E93) else Color(0xFF4D5767)
+        val rose = if (darkTheme) Color(0xFFFA586A) else Color(0xFFCD3659)
+        baseColorScheme.copy(
+            primary = foreground,
+            onPrimary = if (darkTheme) Color.Black else Color.White,
+            secondary = secondary,
+            onSecondary = if (darkTheme) Color.Black else Color.White,
+            tertiary = rose,
+            onTertiary = Color.White,
+            background = background,
+            onBackground = foreground,
+            surface = surface,
+            onSurface = foreground,
+            surfaceVariant = raised,
+            onSurfaceVariant = secondary,
+            error = if (darkTheme) Color(0xFFFF453A) else Color(0xFFBE3545),
+        )
+    }
+
     val (appTextColorInt) = rememberPreference(AppTextColorKey, defaultValue = 0)
 
-    val colorScheme = remember(baseColorScheme, pureBlack, darkTheme, themeColor, appTextColorInt) {
-        val withBlack = if (darkTheme && pureBlack) baseColorScheme.pureBlack(true) else baseColorScheme
-        // Keep text roles neutral; the theme accent is for interactive elements. Hero screens
-        // derive their tint from artwork, and the explicit text-color setting still wins.
+    val colorScheme = remember(windowsColorScheme, pureBlack, darkTheme, themeColor, appTextColorInt) {
+        // Keep the Windows palette as the base; explicit text-colour preferences still win.
+        val withBlack = if (darkTheme && pureBlack) windowsColorScheme.pureBlack(true) else windowsColorScheme
         if (appTextColorInt != 0) withBlack.flatText(Color(appTextColorInt)) else withBlack
     }
 
