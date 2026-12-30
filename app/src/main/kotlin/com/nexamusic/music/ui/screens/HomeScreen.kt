@@ -598,7 +598,7 @@ fun HomeScreen(
                                     .fillMaxWidth()
                                     .animateItem()
                                     .padding(horizontal = AppPage.Gutter)
-                                    .padding(top = 4.dp, bottom = 2.dp),
+                                    .padding(top = 8.dp, bottom = 8.dp),
                             ) {
                                 Icon(
                                     painter = painterResource(R.drawable.nexamusic_windows_mark),
