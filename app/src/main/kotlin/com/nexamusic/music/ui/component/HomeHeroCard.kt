@@ -238,7 +238,7 @@ fun HomeHeroCard(
                     onClick = onPlay,
                 )
                 HeroPill(
-                    iconRes = R.drawable.shuffle,
+                    iconRes = R.drawable.nexa_shuffle,
                     label = stringResource(R.string.shuffle),
                     onClick = onShuffle,
                 )
