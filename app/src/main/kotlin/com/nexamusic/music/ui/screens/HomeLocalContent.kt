@@ -95,7 +95,8 @@ internal fun LazyListScope.localHomeContent(
                 color = AppTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(AppPage.Gutter),
+                    .padding(AppPage.Gutter)
+                    .animateItem(),
             )
         }
         networkSourcesSection(deps)
@@ -228,7 +229,9 @@ internal fun LazyListScope.networkSourcesSection(deps: HomeSectionDeps) {
         )
     }
     item(key = "local_network_sources", contentType = "network_sources") {
-        NetworkSources(deps.navController)
+        Box(modifier = Modifier.animateItem()) {
+            NetworkSources(deps.navController)
+        }
     }
 }
 
