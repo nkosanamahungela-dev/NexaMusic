@@ -47,6 +47,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -54,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
+import com.nexamusic.music.R
 import com.nexamusic.music.constants.GridCardArtShape
 import com.nexamusic.music.db.entities.LocalItem
 import com.nexamusic.music.db.entities.PlaylistEntity
@@ -316,6 +318,8 @@ private fun HomeShelfListRowBody(entry: ShelfEntry, modifier: Modifier = Modifie
             model = entry.thumbnailUrl,
             contentDescription = null,
             contentScale = ContentScale.Crop,
+            placeholder = painterResource(R.drawable.thumbnail_fallback),
+            error = painterResource(R.drawable.thumbnail_fallback),
             onSuccess = sharedArtworkImageListener(owner, entry.thumbnailUrl),
             modifier = Modifier
                 .sharedArtworkSource(artworkId, entry.thumbnailUrl, owner)
@@ -394,6 +398,8 @@ internal fun HomeShelfCardBody(
             model = thumbnailUrl,
             contentDescription = null,
             contentScale = ContentScale.Crop,
+            placeholder = painterResource(R.drawable.thumbnail_fallback),
+            error = painterResource(R.drawable.thumbnail_fallback),
             onSuccess = sharedArtworkImageListener(owner, thumbnailUrl),
             modifier = Modifier
                 .sharedArtworkSource(artworkId, thumbnailUrl, owner)
