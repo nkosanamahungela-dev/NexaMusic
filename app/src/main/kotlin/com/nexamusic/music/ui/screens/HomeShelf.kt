@@ -157,12 +157,15 @@ internal fun LazyListScope.shelfRow(
                     .bleedStart(deps.sideInset),
             ) {
                 items(entries, key = { it.id }, contentType = { "shelf_card" }) { entry ->
-                    HomeShelfCard(entry, deps)
+                    Box(modifier = Modifier.animateItem()) {
+                        HomeShelfCard(entry, deps)
+                    }
                 }
             }
         } else {
             SpotlightRow(deps.sideInset, Modifier.animateItem()) { cardWidth ->
                 items(entries, key = { it.id }, contentType = { "spotlight_card" }) { entry ->
+                    Box(modifier = Modifier.animateItem()) {
                     val card = @Composable {
                         SpotlightCard(
                             thumbnailUrl = entry.thumbnailUrl,
@@ -177,6 +180,7 @@ internal fun LazyListScope.shelfRow(
                     if (pop == null) card() else HomePopMenu(
                         pop, deps, entry.thumbnailUrl, entry.title, entry.subtitle, entry.onClick,
                     ) { card() }
+                    }
                 }
             }
         }
@@ -237,8 +241,10 @@ internal fun LazyListScope.shelfVideoRow(key: String, deps: HomeSectionDeps, ite
                 modifier = Modifier.fillMaxWidth().animateItem().bleedStart(deps.sideInset),
             ) {
                 items(items, key = { it.id }, contentType = { "video_card" }) { item ->
-                    HomePopMenu(HomePop.Yt(item), deps, item.thumbnail, item.title, item.shelfSubtitle(), { deps.openYtItem(item) }) {
-                        YouTubeGridItem(item = item, thumbnailRatio = 16f / 9f)
+                    Box(modifier = Modifier.animateItem()) {
+                        HomePopMenu(HomePop.Yt(item), deps, item.thumbnail, item.title, item.shelfSubtitle(), { deps.openYtItem(item) }) {
+                            YouTubeGridItem(item = item, thumbnailRatio = 16f / 9f)
+                        }
                     }
                 }
             }
@@ -267,7 +273,7 @@ internal fun LazyListScope.shelfList(
                 modifier = Modifier.fillMaxWidth().bleedStart(deps.sideInset),
             ) {
                 items(columns, key = { it.first().id }, contentType = { "shelf_list_column" }) { column ->
-                    Column(Modifier.width(columnWidth)) {
+                    Column(Modifier.width(columnWidth).animateItem()) {
                         column.forEach { entry -> HomeShelfListRow(entry, deps) }
                     }
                 }
