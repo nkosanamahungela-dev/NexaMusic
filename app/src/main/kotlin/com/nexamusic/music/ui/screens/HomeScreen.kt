@@ -29,6 +29,9 @@ import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -575,26 +578,36 @@ fun HomeScreen(
                 ) {
                     // Match the Windows Listen Now header with the original NexaMusic wordmark.
                     item(key = "home_brand_header", contentType = "home_brand_header") {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = AppPage.Gutter)
-                                .padding(top = 4.dp, bottom = 2.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        AnimatedVisibility(
+                            visible = true,
+                            enter = fadeIn(animationSpec = tween(durationMillis = 420)) +
+                                slideInVertically(
+                                    animationSpec = tween(durationMillis = 420),
+                                    initialOffsetY = { it / 8 },
+                                ),
                         ) {
-                            Icon(
-                                painter = painterResource(R.drawable.nexamusic_windows_mark),
-                                contentDescription = stringResource(R.string.app_name),
-                                tint = AppTheme.colorScheme.onBackground,
+                            Column(
                                 modifier = Modifier
-                                    .width(104.dp)
-                                    .height(69.dp),
-                            )
-                            Text(
-                                text = stringResource(R.string.listen_now),
-                                style = AppTheme.typography.displayLarge,
-                                color = AppTheme.colorScheme.onBackground,
-                            )
+                                    .fillMaxWidth()
+                                    .animateItem()
+                                    .padding(horizontal = AppPage.Gutter)
+                                    .padding(top = 4.dp, bottom = 2.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.nexamusic_windows_mark),
+                                    contentDescription = stringResource(R.string.app_name),
+                                    tint = AppTheme.colorScheme.onBackground,
+                                    modifier = Modifier
+                                        .width(104.dp)
+                                        .height(69.dp),
+                                )
+                                Text(
+                                    text = stringResource(R.string.listen_now),
+                                    style = AppTheme.typography.displayLarge,
+                                    color = AppTheme.colorScheme.onBackground,
+                                )
+                            }
                         }
                     }
 
