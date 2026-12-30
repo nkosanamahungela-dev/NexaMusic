@@ -382,10 +382,10 @@ internal fun LazyListScope.topSongsSection(
                     Box(modifier = Modifier.animateItem()) {
                         HomePopMenu(HomePop.Local(song), deps, song.song.thumbnailUrl, song.song.title, artists, play) {
                             FigmaTopPickCard(
-                            thumbnail = song.song.thumbnailUrl,
-                            title = song.song.title,
-                            label = song.artists.firstOrNull()?.name,
-                            detail = song.album?.title,
+                                thumbnail = song.song.thumbnailUrl,
+                                title = song.song.title,
+                                label = song.artists.firstOrNull()?.name,
+                                detail = song.album?.title,
                                 artworkKey = song.album?.id,
                             )
                         }
