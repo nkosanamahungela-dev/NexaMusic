@@ -583,7 +583,7 @@ fun HomeScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Icon(
-                                painter = painterResource(R.drawable.nexamusic_wordmark),
+                                painter = painterResource(R.drawable.nexamusic_windows_mark),
                                 contentDescription = stringResource(R.string.app_name),
                                 tint = AppTheme.colorScheme.onBackground,
                                 modifier = Modifier
