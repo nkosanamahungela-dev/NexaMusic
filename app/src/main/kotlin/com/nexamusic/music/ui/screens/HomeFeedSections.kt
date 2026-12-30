@@ -379,14 +379,16 @@ internal fun LazyListScope.topSongsSection(
                             deps.playerConnection.playQueue(ListQueue(title = title, items = queue, startIndex = index))
                         }
                     }
-                    HomePopMenu(HomePop.Local(song), deps, song.song.thumbnailUrl, song.song.title, artists, play) {
-                        FigmaTopPickCard(
+                    Box(modifier = Modifier.animateItem()) {
+                        HomePopMenu(HomePop.Local(song), deps, song.song.thumbnailUrl, song.song.title, artists, play) {
+                            FigmaTopPickCard(
                             thumbnail = song.song.thumbnailUrl,
                             title = song.song.title,
                             label = song.artists.firstOrNull()?.name,
                             detail = song.album?.title,
-                            artworkKey = song.album?.id,
-                        )
+                                artworkKey = song.album?.id,
+                            )
+                        }
                     }
                 }
             }
@@ -551,6 +553,8 @@ internal fun LazyListScope.similarRecommendationsSection(
                         AsyncImage(
                             model = thumbnailUrl,
                             onSuccess = com.nexamusic.music.ui.utils.sharedArtworkImageListener(artworkOwner, thumbnailUrl),
+                            placeholder = painterResource(R.drawable.thumbnail_fallback),
+                            error = painterResource(R.drawable.thumbnail_fallback),
                             contentDescription = null,
                             modifier = Modifier
                                 .sharedArtworkSource(albumArtworkId, albumArtworkUrl, artworkOwner)
@@ -641,6 +645,8 @@ private fun LazyListScope.remoteHomePageSection(
                             )
                         AsyncImage(
                             model = thumbnailUrl,
+                            placeholder = painterResource(R.drawable.thumbnail_fallback),
+                            error = painterResource(R.drawable.thumbnail_fallback),
                             contentDescription = null,
                             modifier = Modifier
                                 .size(ListThumbnailSize)
@@ -693,8 +699,10 @@ private fun LazyListScope.remoteHomePageSection(
                     modifier = Modifier.fillMaxWidth().animateItem().bleedStart(deps.sideInset),
                 ) {
                     items(items, key = { it.id }, contentType = { "figma_hero" }) { item ->
-                        HomePopMenu(HomePop.Yt(item), deps, item.thumbnail, item.title, item.shelfSubtitle(), { deps.openYtItem(item) }) {
-                            FigmaTopPickCard(item)
+                        Box(modifier = Modifier.animateItem()) {
+                            HomePopMenu(HomePop.Yt(item), deps, item.thumbnail, item.title, item.shelfSubtitle(), { deps.openYtItem(item) }) {
+                                FigmaTopPickCard(item)
+                            }
                         }
                     }
                 }
@@ -744,7 +752,7 @@ internal fun LazyListScope.moodAndGenresSection(
                         title = mood.title,
                         color = Color(mood.stripeColor),
                         art = art[mood.endpoint.browseId + "|" + mood.endpoint.params],
-                        modifier = Modifier.width(MoodTileWidth),
+                        modifier = Modifier.width(MoodTileWidth).animateItem(),
                     ) {
                         deps.navController.navigate(youtubeBrowseRoute(mood.endpoint.browseId, mood.endpoint.params))
                     }
