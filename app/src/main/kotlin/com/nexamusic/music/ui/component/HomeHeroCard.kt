@@ -35,12 +35,13 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.nexamusic.music.ui.icons.NexaMusicIcons
 import androidx.compose.animation.core.Animatable
 import android.os.Build
 import coil3.compose.AsyncImage
@@ -233,12 +234,12 @@ fun HomeHeroCard(
                 modifier = Modifier.padding(top = AppleTokens.ItemGap),
             ) {
                 HeroPill(
-                    iconRes = R.drawable.nexa_play,
+                    icon = NexaMusicIcons.Play,
                     label = stringResource(R.string.play),
                     onClick = onPlay,
                 )
                 HeroPill(
-                    iconRes = R.drawable.nexa_shuffle,
+                    icon = NexaMusicIcons.Shuffle,
                     label = stringResource(R.string.shuffle),
                     onClick = onShuffle,
                 )
@@ -249,7 +250,7 @@ fun HomeHeroCard(
 
 @Composable
 private fun HeroPill(
-    iconRes: Int,
+    icon: ImageVector,
     label: String,
     onClick: () -> Unit,
 ) {
@@ -263,7 +264,7 @@ private fun HeroPill(
             .padding(horizontal = 20.dp, vertical = 14.dp),
     ) {
         Icon(
-            painter = painterResource(iconRes),
+            imageVector = icon,
             contentDescription = null,
             tint = Color.White,
             modifier = Modifier.size(17.dp),
