@@ -411,11 +411,8 @@ internal fun HomeShelfCardBody(
         Spacer(Modifier.height(4.dp))
         Text(
             text = title,
-            style = AppTheme.typography.bodyMedium,
-            fontSize = 15.sp,
-            lineHeight = 20.sp,
-            fontWeight = FontWeight.Normal,
-            letterSpacing = (-0.23).sp,
+            // Match the Windows mobile shelf hierarchy: titleMedium over bodyMedium.
+            style = AppTheme.typography.titleMedium,
             color = LocalContentColor.current,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -423,10 +420,7 @@ internal fun HomeShelfCardBody(
         )
         Text(
             text = subtitle,
-            style = AppTheme.typography.bodySmall,
-            fontSize = 13.sp,
-            lineHeight = 18.sp,
-            letterSpacing = (-0.18).sp,
+            style = AppTheme.typography.bodyMedium,
             color = AppTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
