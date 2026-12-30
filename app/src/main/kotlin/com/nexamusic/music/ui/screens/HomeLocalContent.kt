@@ -160,6 +160,7 @@ internal fun LazyListScope.localHomeContent(
                 shape = listItemShape(index, shownPlaylists.size),
                 modifier = Modifier
                     .fillMaxWidth()
+                    .animateItem()
                     .bounceClick { deps.navController.navigate(localPlaylistRoute(playlist.id, playlist.thumbnailUrl)) },
             )
         }
@@ -207,6 +208,7 @@ internal fun LazyListScope.localHomeContent(
                 shape = listItemShape(index, shownFolders.size),
                 modifier = Modifier
                     .fillMaxWidth()
+                    .animateItem()
                     .bounceClick {
                         deps.navController.navigate("local_folder/" + Uri.encode(folder.path))
                     },
@@ -262,6 +264,7 @@ private fun NetworkSources(navController: NavController, viewModel: NetworkBrows
  *
  * LazyRow preserves velocity-based fling distance across the shelf.
  */
+@OptIn(ExperimentalFoundationApi::class)
 internal fun LazyListScope.localSongShelf(
     deps: HomeSectionDeps,
     key: String,
@@ -295,6 +298,7 @@ internal fun LazyListScope.localSongShelf(
                     song.song.title,
                     song.artists.joinToString { it.name },
                     { deps.onLocalItemClick(song) },
+                    modifier = Modifier.animateItem(),
                 ) {
                     FigmaTopPickCard(
                         thumbnail = song.song.thumbnailUrl,
