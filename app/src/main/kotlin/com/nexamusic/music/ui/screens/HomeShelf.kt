@@ -411,9 +411,9 @@ internal fun HomeShelfCardBody(
         Text(
             text = subtitle,
             style = AppTheme.typography.bodySmall,
-            fontSize = 15.sp,
-            lineHeight = 20.sp,
-            letterSpacing = (-0.23).sp,
+            fontSize = 13.sp,
+            lineHeight = 18.sp,
+            letterSpacing = (-0.18).sp,
             color = AppTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
