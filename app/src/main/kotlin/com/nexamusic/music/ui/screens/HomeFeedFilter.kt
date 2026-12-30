@@ -25,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import coil3.compose.AsyncImage
 import com.nexamusic.music.R
 import com.nexamusic.music.ui.component.ChipsRow
+import com.nexamusic.music.ui.ios.compat.AppTheme
 import com.nexamusic.music.ui.theme.rememberArtworkTint
 import com.music.innertube.pages.HomePage
 
@@ -43,6 +44,11 @@ internal fun HomeFeedFilterRow(
             moodChips.map { it to it.title },
         currentValue = selectedChip,
         onValueUpdate = onSelected,
+        // Match Windows Home's quiet unselected pills and solid-ink selected state.
+        containerColor = AppTheme.colorScheme.onSurface.copy(alpha = 0.10f),
+        selectedContainerColor = AppTheme.colorScheme.onSurface,
+        labelColor = AppTheme.colorScheme.onSurface,
+        selectedLabelColor = AppTheme.colorScheme.surface,
         modifier = modifier,
         scrollState = scrollState,
         sideInset = sideInset,
