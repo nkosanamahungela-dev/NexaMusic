@@ -121,6 +121,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
@@ -586,25 +587,31 @@ fun HomeScreen(
                                     initialOffsetY = { it / 8 },
                                 ),
                         ) {
+                            val headingStyle = AppTheme.typography.displayLarge
+                            // Keep the Windows wordmark-to-heading proportion at every
+                            // system font scale instead of locking the logo to a fixed size.
+                            val logoHeight = with(LocalDensity.current) {
+                                (headingStyle.fontSize * 0.9f).toDp()
+                            }
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .animateItem()
                                     .padding(horizontal = AppPage.Gutter)
                                     .padding(top = 4.dp, bottom = 2.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 Icon(
                                     painter = painterResource(R.drawable.nexamusic_windows_mark),
                                     contentDescription = stringResource(R.string.app_name),
                                     tint = AppTheme.colorScheme.onBackground,
                                     modifier = Modifier
-                                        .width(104.dp)
-                                        .height(69.dp),
+                                        .padding(bottom = 14.dp)
+                                        .width(logoHeight * (730f / 484f))
+                                        .height(logoHeight),
                                 )
                                 Text(
                                     text = stringResource(R.string.listen_now),
-                                    style = AppTheme.typography.displayLarge,
+                                    style = headingStyle,
                                     color = AppTheme.colorScheme.onBackground,
                                 )
                             }
