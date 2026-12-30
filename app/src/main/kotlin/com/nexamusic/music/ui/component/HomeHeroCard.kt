@@ -225,7 +225,9 @@ fun HomeHeroCard(
                 text = subtitle,
                 style = AppTheme.typography.bodyMedium,
                 color = Color.White.copy(alpha = 0.75f),
-                maxLines = 1,
+                // Windows Home hero captions allow a second line so longer artist
+                // names remain readable instead of being cut off immediately.
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
 
