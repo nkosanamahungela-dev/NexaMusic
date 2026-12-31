@@ -22,6 +22,8 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -360,10 +362,14 @@ private fun AppFloatingNavBarChrome(
             tab(
                 key = screen.route,
                 title = {
-                    // Inactive labels get the same chrome as the glyphs: light ink, colour-dodged onto the glass.
+                    val labelTint by animateColorAsState(
+                        targetValue = if (isSelected) selectedLabelColor else unselectedLabelColor,
+                        animationSpec = tween(durationMillis = 200),
+                        label = "bitchordTabLabelTint",
+                    )
                     Text(
                         text = stringResource(screen.titleId),
-                        color = if (isSelected) selectedLabelColor else unselectedLabelColor,
+                        color = labelTint,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         fontSize = 10.sp,
@@ -373,18 +379,35 @@ private fun AppFloatingNavBarChrome(
                 icon = {
                     val name = screen.navSymbol()
                     val tint = if (isSelected) selectedIconColor else unselectedIconColor
+                    val animatedTint by animateColorAsState(
+                        targetValue = tint,
+                        animationSpec = tween(durationMillis = 200),
+                        label = "bitchordTabIconTint",
+                    )
+                    val iconScale by animateFloatAsState(
+                        targetValue = if (isSelected) 1.08f else 1f,
+                        animationSpec = spring(dampingRatio = 0.72f, stiffness = 450f),
+                        label = "bitchordTabIconScale",
+                    )
                     if (name != null) {
-                        // Headroom: the bounce scales the glyph up, so it is drawn at 80% inside the slot.
-                        Box(Modifier.size(screen.glyphSize()), contentAlignment = Alignment.Center) {
+                        // Match BitChord's subtle selected-glyph spring without
+                        // replaying entrance effects when the floating bar folds.
+                        Box(
+                            Modifier
+                                .size(screen.glyphSize())
+                                .graphicsLayer {
+                                    scaleX = iconScale
+                                    scaleY = iconScale
+                                },
+                            contentAlignment = Alignment.Center,
+                        ) {
                             SymbolIcon(
                                 symbol = sf(name),
                                 contentDescription = stringResource(screen.titleId),
                                 size = screen.glyphSize() * 0.8f,
                                 chrome = 0f,
-                                tint = tint,
+                                tint = animatedTint,
                                 mode = SfRenderingMode.Monochrome,
-                                // Keep selection feedback, but do not replay every icon
-                                // animation whenever the floating bar folds or expands.
                                 bounceOnEnter = false,
                                 replayOn = null,
                                 selected = isSelected,
@@ -394,8 +417,13 @@ private fun AppFloatingNavBarChrome(
                         Icon(
                             painter = painterResource(screen.icon(appleMusicUi)),
                             contentDescription = stringResource(screen.titleId),
-                            tint = tint,
-                            modifier = Modifier.size(screen.glyphSize()),
+                            tint = animatedTint,
+                            modifier = Modifier
+                                .size(screen.glyphSize())
+                                .graphicsLayer {
+                                    scaleX = iconScale
+                                    scaleY = iconScale
+                                },
                         )
                     }
                 },
