@@ -40,13 +40,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -58,11 +58,9 @@ import com.composables.sfsymbols.monochrome.SFMusicNote
 import com.composables.sfsymbols.monochrome.SFXmark
 import com.nexamusic.music.R
 import com.nexamusic.music.models.MediaMetadata
-import com.nexamusic.music.ui.component.ArtworkBlurMesh
 import com.nexamusic.music.ui.component.LocalItemPrefs
 import com.nexamusic.music.ui.component.NavigationTitle
 import com.nexamusic.music.ui.component.YouTubeGridItem
-import com.nexamusic.music.ui.component.flipAndMultiply
 import com.nexamusic.music.ui.component.shapes.ContinuousRoundedRectangle
 import com.nexamusic.music.ui.ios.compat.AppTheme
 import com.nexamusic.music.ui.ios.compat.Icon
@@ -335,56 +333,53 @@ internal fun FigmaTopPickCard(
             )
             Box(
                 Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            0.42f to Color.Transparent,
+                            0.72f to Color.Black.copy(alpha = 0.48f),
+                            1f to Color.Black.copy(alpha = 0.84f),
+                        ),
+                    ),
+            )
+            Column(
+                modifier = Modifier
                     .align(Alignment.BottomStart)
                     .fillMaxWidth()
-                    .height(81.dp),
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                ArtworkBlurMesh(
-                    model = thumbnail,
-                    modifier = Modifier.matchParentSize(),
-                    finish = { bitmap -> flipAndMultiply(bitmap, android.graphics.Color.rgb(0xC7, 0xC7, 0xC7)) },
-                    finishKey = "topPickFrost",
-                )
-                Column(
-                    modifier = Modifier.matchParentSize().padding(horizontal = 8.dp),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
+                if (!label.isNullOrBlank()) {
                     Text(
-                        text = title,
-                        fontSize = 15.sp,
-                        lineHeight = 20.sp,
-                        letterSpacing = (-0.23).sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color.White,
+                        text = label,
+                        fontSize = 13.sp,
+                        lineHeight = 16.sp,
+                        letterSpacing = (-0.08).sp,
+                        color = Color.White.copy(alpha = 0.72f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        textAlign = TextAlign.Center,
                     )
-                    if (label != null) {
-                        Text(
-                            text = label,
-                            fontSize = 13.sp,
-                            lineHeight = 18.sp,
-                            letterSpacing = (-0.08).sp,
-                            color = Color.White,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            textAlign = TextAlign.Center,
-                        )
-                    }
-                    if (detail != null) {
-                        Text(
-                            text = detail,
-                            fontSize = 13.sp,
-                            lineHeight = 18.sp,
-                            letterSpacing = (-0.08).sp,
-                            color = Color.White,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            textAlign = TextAlign.Center,
-                        )
-                    }
+                }
+                Text(
+                    text = title,
+                    fontSize = 17.sp,
+                    lineHeight = 21.sp,
+                    letterSpacing = (-0.23).sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color.White,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (!detail.isNullOrBlank()) {
+                    Text(
+                        text = detail,
+                        fontSize = 13.sp,
+                        lineHeight = 16.sp,
+                        letterSpacing = (-0.08).sp,
+                        color = Color.White.copy(alpha = 0.86f),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
         }
