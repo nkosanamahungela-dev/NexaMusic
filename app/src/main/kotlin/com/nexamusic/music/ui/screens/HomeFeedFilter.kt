@@ -72,11 +72,11 @@ internal fun HomeFeedFilterRow(
         Spacer(Modifier.width(LocalPageMetrics.current.gutter + sideInset))
         chips.forEach { (chip, title) ->
             val isSelected = chip == selectedChip
-            val fill by animateColorAsState(
+            val fill = animateColorAsState(
                 targetValue = if (isSelected) ink else ink.copy(alpha = 0.10f),
                 label = "homeChipFill",
             )
-            val label by animateColorAsState(
+            val label = animateColorAsState(
                 targetValue = if (isSelected) AppTheme.colorScheme.surface else ink,
                 label = "homeChipLabel",
             )
@@ -84,7 +84,7 @@ internal fun HomeFeedFilterRow(
                 modifier = Modifier
                     .height(34.dp)
                     .clip(CircleShape)
-                    .background(fill)
+                    .background(fill.value)
                     .clickable { onSelected(if (isSelected) null else chip) }
                     .padding(horizontal = 16.dp),
                 contentAlignment = Alignment.Center,
@@ -92,7 +92,7 @@ internal fun HomeFeedFilterRow(
                 Text(
                     text = title,
                     style = AppTheme.typography.labelLarge,
-                    color = label,
+                    color = label.value,
                     maxLines = 1,
                 )
             }
