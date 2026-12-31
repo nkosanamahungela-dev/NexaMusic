@@ -102,7 +102,6 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -347,7 +346,7 @@ fun HomeScreen(
     val randomizeJob = remember { mutableStateOf<Job?>(null) }
 
     val lazylistState = rememberLazyListState()
-    val filterScrollState = rememberScrollState()
+    val filterScrollState = rememberLazyListState()
     val feedScroll = remember { mutableFloatStateOf(0f) }
     val feedScrollTracker = remember {
         object : NestedScrollConnection {
@@ -587,7 +586,7 @@ fun HomeScreen(
                             moodChips = if (showMoodFilters) homePage?.chips.orEmpty().filter { it.endpoint?.browseId?.isNotBlank() == true } else emptyList(),
                             selectedChip = shownChip,
                             onSelected = viewModel::toggleChip,
-                            scrollState = filterScrollState,
+                            listState = filterScrollState,
                             sideInset = sideInset,
                             modifier = Modifier.animateItem(),
                         )
