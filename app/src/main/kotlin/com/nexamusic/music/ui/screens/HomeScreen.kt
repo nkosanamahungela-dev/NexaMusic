@@ -353,7 +353,7 @@ fun HomeScreen(
     val randomizeJob = remember { mutableStateOf<Job?>(null) }
 
     val lazylistState = rememberLazyListState()
-    val filterScrollState = rememberScrollState()
+    val filterScrollState = androidx.compose.foundation.lazy.rememberLazyListState()
     val feedScroll = remember { mutableFloatStateOf(0f) }
     val feedScrollTracker = remember {
         object : NestedScrollConnection {
@@ -637,7 +637,7 @@ fun HomeScreen(
                             moodChips = if (showMoodFilters) homePage?.chips.orEmpty().filter { it.endpoint?.browseId?.isNotBlank() == true } else emptyList(),
                             selectedChip = shownChip,
                             onSelected = viewModel::toggleChip,
-                            scrollState = filterScrollState,
+                            listState = filterScrollState,
                             sideInset = sideInset,
                             modifier = Modifier.animateItem(),
                         )
