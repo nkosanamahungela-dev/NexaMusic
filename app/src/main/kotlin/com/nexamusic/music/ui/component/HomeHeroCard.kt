@@ -117,7 +117,7 @@ fun HomeHeroCard(
         modifier = modifier
             .fillMaxWidth()
             .then(
-                if (heightOverride > 0) Modifier.height(heightOverride.dp) else Modifier.aspectRatio(4f / 3f)
+                if (heightOverride > 0) Modifier.height(heightOverride.dp) else Modifier.aspectRatio(0.92f)
             )
             .clip(cardShape)
             // Under the artwork, not decoration: a song whose thumbnailUrl is null or
