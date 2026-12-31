@@ -36,6 +36,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.nexamusic.music.ui.component.SymbolIcon
+import com.nexamusic.music.ui.icons.NexaMusicIcons
+import com.nexamusic.music.ui.ios.compat.Icon
 import com.nexamusic.music.ui.component.sf
 import com.nexamusic.music.ui.screens.library.FolderSymbol
 import com.nexamusic.music.viewmodels.NetworkBrowserViewModel
@@ -253,7 +255,7 @@ private fun NetworkSources(navController: NavController, viewModel: NetworkBrows
         ListItem(
             title = stringResource(R.string.network_storage_add),
             subtitle = "",
-            thumbnailContent = { SymbolIcon(symbol = sf("plus"), contentDescription = null, size = 28.dp) },
+            thumbnailContent = { Icon(imageVector = NexaMusicIcons.Plus, contentDescription = null, modifier = Modifier.size(28.dp)) },
             shape = listItemShape(servers.size, servers.size + 1),
             modifier = Modifier
                 .fillMaxWidth()
