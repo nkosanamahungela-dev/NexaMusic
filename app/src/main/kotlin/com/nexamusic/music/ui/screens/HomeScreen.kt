@@ -754,7 +754,7 @@ fun HomeScreen(
                                         contentPadding = PaddingValues(horizontal = AppleTokens.ItemGap / 2)
                                             .plusStart(sideInset),
                                     ) {
-                                        items(4) {
+                                        items(4, key = { index -> "home_shimmer_card_$index" }) {
                                             GridItemPlaceHolder()
                                         }
                                     }
