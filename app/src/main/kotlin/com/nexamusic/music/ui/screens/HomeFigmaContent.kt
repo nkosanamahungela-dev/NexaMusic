@@ -9,6 +9,7 @@ import com.nexamusic.music.ui.utils.plusStart
 import com.nexamusic.music.ui.utils.bleedStart
 import com.nexamusic.music.ui.component.sf
 import com.nexamusic.music.ui.component.SymbolIcon
+import com.nexamusic.music.ui.icons.NexaMusicIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -221,7 +222,7 @@ internal fun HomeSignInCard(onGetStarted: () -> Unit, onDismiss: () -> Unit, mod
             .padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 16.dp),
     ) {
         Row(verticalAlignment = Alignment.Top) {
-            SymbolIcon(symbol = sf("SFMusicNote"), contentDescription = null, size = 44.dp, modifier = Modifier.padding(top = 8.dp).padding(6.dp), tint = colors.systemRed)
+            Icon(imageVector = NexaMusicIcons.MusicNote, contentDescription = null, tint = colors.systemRed, modifier = Modifier.padding(top = 8.dp).padding(6.dp).size(44.dp))
             Text(
                 text = stringResource(R.string.home_sign_in_card_body),
                 fontSize = 15.sp,
