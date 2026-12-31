@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -323,8 +324,10 @@ internal fun FigmaTopPickCard(
         ) {
             AsyncImage(
                 model = request,
-                contentDescription = null,
+                contentDescription = title,
                 contentScale = ContentScale.Crop,
+                placeholder = painterResource(R.drawable.thumbnail_fallback),
+                error = painterResource(R.drawable.thumbnail_fallback),
                 modifier = Modifier
                     .sharedArtworkSource(artworkKey, thumbnail)
                     .size(242.dp),
