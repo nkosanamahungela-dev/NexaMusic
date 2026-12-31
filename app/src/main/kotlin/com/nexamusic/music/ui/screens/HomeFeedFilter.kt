@@ -67,8 +67,7 @@ internal fun HomeFeedFilterRow(
             .fillMaxWidth()
             .bleedStart(sideInset)
             .horizontalScroll(scrollState)
-            .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal))
-            .padding(bottom = 14.dp),
+            .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal)),
     ) {
         Spacer(Modifier.width(LocalPageMetrics.current.gutter + sideInset))
         chips.forEach { (chip, title) ->
