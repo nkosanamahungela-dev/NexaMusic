@@ -322,6 +322,7 @@ internal fun LazyListScope.localSongShelf(
  * Grid rows of [LocalItem]s laid out as rows of the outer list, the same shape
  * (and for the same reason) as the recently-played section above.
  */
+@OptIn(ExperimentalFoundationApi::class)
 internal fun LazyListScope.localItemRows(
     deps: HomeSectionDeps,
     keyPrefix: String,
@@ -333,6 +334,7 @@ internal fun LazyListScope.localItemRows(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .animateItem()
                     .padding(horizontal = AppPage.Gutter - AppleTokens.ItemGap / 2),
             ) {
                 rowItems.forEach { localItem ->
