@@ -13,6 +13,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -25,6 +26,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
@@ -36,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -48,6 +51,7 @@ import com.composables.sfsymbols.monochrome.SFClock
 import com.composables.sfsymbols.monochrome.SFPlus
 import com.nexamusic.music.R
 import com.nexamusic.music.ui.component.AccountAvatar
+import com.nexamusic.music.ui.component.NexaMusicLogo
 import com.nexamusic.music.ui.component.CreatePlaylistDialog
 import com.nexamusic.music.ui.component.FrostedTopBar
 import com.nexamusic.music.ui.component.GlassCircleButton
@@ -122,26 +126,46 @@ fun AppTopBar(
                         .windowInsetsPadding(cutoutInsets.only(WindowInsetsSides.Start + WindowInsetsSides.End))
                         .padding(start = startInset)
                         .padding(top = if (showRail) 0.dp else {
-                            val titleTop = if (effectiveRoute == Screens.Library.route) 61.dp else 62.dp
+                            val titleTop = when (effectiveRoute) { Screens.Library.route -> 61.dp; Screens.Home.route -> 8.dp; else -> 62.dp }
                             maxOf(statusBarTop, titleTop) - statusBarTop
                         }),
                     leadingInset = if (showRail) 12.dp else 16.dp,
-                    largeTitle = !showRail,
+                    largeTitle = !showRail && effectiveRoute != Screens.Home.route,
                     leading = {
-                        // SF Pro Text is wider than Apple's Display face at this size.
-                        Text(
-                            text = titleRes?.let { stringResource(it) } ?: "",
-                            style = AppTheme.typography.titleLarge.copy(
-                                fontFamily = SfProFontFamily,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 34.sp,
-                                lineHeight = 41.sp,
-                                letterSpacing = (-0.6).sp,
-                            ),
-                            color = topBarTitleColor,
-                            maxLines = 1,
-                            modifier = if (showRail) Modifier else Modifier.height(41.dp),
-                        )
+                        if (effectiveRoute == Screens.Home.route) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                NexaMusicLogo(size = 38.dp)
+                                Spacer(Modifier.width(14.dp))
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(50))
+                                        .background(Color(0xFF3431A5))
+                                        .padding(horizontal = 13.dp, vertical = 7.dp),
+                                ) {
+                                    Text(
+                                        text = "REPLAY '26  ›",
+                                        style = AppTheme.typography.labelLarge,
+                                        color = Color.White,
+                                        fontWeight = FontWeight.Bold,
+                                    )
+                                }
+                            }
+                        } else {
+                            // SF Pro Text is wider than Apple's Display face at this size.
+                            Text(
+                                text = titleRes?.let { stringResource(it) } ?: "",
+                                style = AppTheme.typography.titleLarge.copy(
+                                    fontFamily = SfProFontFamily,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 34.sp,
+                                    lineHeight = 41.sp,
+                                    letterSpacing = (-0.6).sp,
+                                ),
+                                color = topBarTitleColor,
+                                maxLines = 1,
+                                modifier = if (showRail) Modifier else Modifier.height(41.dp),
+                            )
+                        }
                     },
                     actions = {
                         if (effectiveRoute == Screens.Library.route) {
