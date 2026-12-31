@@ -793,7 +793,7 @@ fun HomeScreen(
                     HideOnScrollFAB(
                         visible = allLocalItems.isNotEmpty() || allYtItems.isNotEmpty(),
                         lazyListState = lazylistState,
-                        icon = R.drawable.shuffle,
+                        icon = R.drawable.nexa_shuffle,
                         onClick = {
                             val local = when {
                                 allLocalItems.isNotEmpty() && allYtItems.isNotEmpty() -> Random.nextFloat() < 0.5
