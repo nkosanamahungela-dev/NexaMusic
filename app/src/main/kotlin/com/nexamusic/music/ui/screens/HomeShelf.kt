@@ -360,7 +360,7 @@ private fun HomeShelfListRowBody(entry: ShelfEntry, modifier: Modifier = Modifie
 internal val HomeShelfCardWidth = 154.dp
 
 /** Space reserved for the title and subtitle below the artwork. */
-internal val HomeShelfCardInfoHeight = 46.dp
+internal val HomeShelfCardInfoHeight = 52.dp
 internal val HomeShelfCardHeight = HomeShelfCardWidth + HomeShelfCardInfoHeight
 internal val HomeShelfCardSpacing = 14.dp
 
@@ -408,7 +408,7 @@ internal fun HomeShelfCardBody(
                 .clip(cardShape)
                 .border(0.25.dp, Color.Black.copy(alpha = 0.1f), cardShape),
         )
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(10.dp))
         Text(
             text = title,
             // Match the Windows mobile shelf hierarchy: titleMedium over bodyMedium.
