@@ -357,7 +357,7 @@ private fun HomeShelfListRowBody(entry: ShelfEntry, modifier: Modifier = Modifie
 }
 
 /** Square artwork edge for [HomeShelfCard]. */
-internal val HomeShelfCardWidth = 154.dp
+internal val HomeShelfCardWidth = 150.dp
 
 /** Space reserved for the title and subtitle below the artwork. */
 internal val HomeShelfCardInfoHeight = 52.dp
