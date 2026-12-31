@@ -14,6 +14,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -171,32 +172,37 @@ internal fun LazyListScope.figmaRail(
         }
         // Add the tile's horizontal padding to keep the cover itself 154.dp wide.
         CompositionLocalProvider(LocalItemPrefs provides prefs.copy(gridCardHeightOverrideDp = (154.dp + gs).value.toInt())) {
-            LazyRow(
-                state = railState,
-                contentPadding = PaddingValues(
-                    horizontal = if (hero) 16.dp else (20.dp - gs / 2).coerceAtLeast(0.dp),
-                ).plusStart(deps.sideInset),
-                horizontalArrangement = Arrangement.spacedBy(if (hero) 10.dp else (14.dp - gs).coerceAtLeast(0.dp)),
-                modifier = Modifier.fillMaxWidth().bleedStart(deps.sideInset),
-            ) {
-                items(items, key = { it.id }, contentType = { if (hero) "figma_hero" else "figma_card" }) { item ->
-                    HomePopMenu(
-                        pop = HomePop.Yt(item),
-                        deps = deps,
-                        thumbnailUrl = item.thumbnail,
-                        title = item.title,
-                        subtitle = item.shelfSubtitle(),
-                        onClick = { deps.openYtItem(item) },
-                        modifier = Modifier.animateItem(),
-                    ) {
-                        if (hero) {
-                            FigmaTopPickCard(item = item)
-                        } else {
-                            YouTubeGridItem(
-                                item = item,
-                                isActive = item.id == mediaMetadata.value?.id,
-                                isPlaying = isPlaying.value && item.id == mediaMetadata.value?.id,
-                            )
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                // Match Windows Top Picks: portrait cards occupy 60% of the available
+                // rail width, capped at 280dp, with a 3:4 artwork ratio.
+                val topPickCardWidth = minOf(maxWidth * 0.60f, 280.dp)
+                LazyRow(
+                    state = railState,
+                    contentPadding = PaddingValues(
+                        horizontal = if (hero) 16.dp else (20.dp - gs / 2).coerceAtLeast(0.dp),
+                    ).plusStart(deps.sideInset),
+                    horizontalArrangement = Arrangement.spacedBy(if (hero) 10.dp else (14.dp - gs).coerceAtLeast(0.dp)),
+                    modifier = Modifier.fillMaxWidth().bleedStart(deps.sideInset),
+                ) {
+                    items(items, key = { it.id }, contentType = { if (hero) "figma_hero" else "figma_card" }) { item ->
+                        HomePopMenu(
+                            pop = HomePop.Yt(item),
+                            deps = deps,
+                            thumbnailUrl = item.thumbnail,
+                            title = item.title,
+                            subtitle = item.shelfSubtitle(),
+                            onClick = { deps.openYtItem(item) },
+                            modifier = Modifier.animateItem(),
+                        ) {
+                            if (hero) {
+                                FigmaTopPickCard(item = item, modifier = Modifier.width(topPickCardWidth))
+                            } else {
+                                YouTubeGridItem(
+                                    item = item,
+                                    isActive = item.id == mediaMetadata.value?.id,
+                                    isPlaying = isPlaying.value && item.id == mediaMetadata.value?.id,
+                                )
+                            }
                         }
                     }
                 }
@@ -311,11 +317,11 @@ internal fun FigmaTopPickCard(
     val request = remember(thumbnail) {
         ImageRequest.Builder(context).data(thumbnail).crossfade(false).build()
     }
-    Column(modifier = modifier.width(242.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Box(
             Modifier
-                .height(323.dp)
                 .fillMaxWidth()
+                .aspectRatio(0.75f)
                 .shadow(
                     elevation = 20.dp,
                     shape = shape,
