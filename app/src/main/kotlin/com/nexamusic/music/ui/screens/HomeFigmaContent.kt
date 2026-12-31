@@ -181,7 +181,7 @@ internal fun LazyListScope.figmaRail(
                     contentPadding = PaddingValues(
                         horizontal = if (hero) 16.dp else (20.dp - gs / 2).coerceAtLeast(0.dp),
                     ).plusStart(deps.sideInset),
-                    horizontalArrangement = Arrangement.spacedBy(if (hero) 10.dp else (14.dp - gs).coerceAtLeast(0.dp)),
+                    horizontalArrangement = Arrangement.spacedBy(if (hero) 14.dp else (14.dp - gs).coerceAtLeast(0.dp)),
                     modifier = Modifier.fillMaxWidth().bleedStart(deps.sideInset),
                 ) {
                     items(items, key = { it.id }, contentType = { if (hero) "figma_hero" else "figma_card" }) { item ->
