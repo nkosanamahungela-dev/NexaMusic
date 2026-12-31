@@ -39,7 +39,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.nexamusic.music.R
-import com.nexamusic.music.ui.component.bleedStart
+import com.nexamusic.music.ui.utils.bleedStart
 import com.nexamusic.music.ui.ios.compat.AppTheme
 import com.nexamusic.music.ui.ios.compat.Text
 import com.nexamusic.music.ui.theme.LocalPageMetrics
