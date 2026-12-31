@@ -147,7 +147,6 @@ import com.music.innertube.pages.MoodAndGenres
 import com.music.innertube.utils.parseCookieString
 import com.music.innertube.YouTube
 import com.nexamusic.music.constants.InnerTubeCookieKey
-import com.nexamusic.music.constants.HomeSignInCardDismissedKey
 import com.nexamusic.music.ui.ios.foundation.IosTheme
 import com.nexamusic.music.constants.ListThumbnailSize
 import com.nexamusic.music.constants.LocalSongSortDescendingKey
@@ -341,7 +340,6 @@ fun HomeScreen(
         "SAPISID" in parseCookieString(innerTubeCookie)
     }
     val url = if (isLoggedIn) accountImageUrl else null
-    val (signInCardDismissed, setSignInCardDismissed) = rememberPreference(HomeSignInCardDismissedKey, false)
 
     val scope = rememberCoroutineScope()
     // Track randomization job. MutableState<Job?> so SpeedDial's section composable
@@ -575,13 +573,10 @@ fun HomeScreen(
                 ) {
                     // Apple Music's "Transfer music" card, pointed at our one import path:
                     // signing in to YouTube Music. Gone for good once dismissed or signed in.
-                    if (
-                        selectedChip == null && !isLoggedIn && !signInCardDismissed
-                    ) {
+                    if (!isLoggedIn) {
                         item(key = "sign_in_card", contentType = "sign_in_card") {
                             HomeSignInCard(
                                 onGetStarted = { navController.navigate("login") },
-                                onDismiss = { setSignInCardDismissed(true) },
                                 modifier = Modifier.animateItem(),
                             )
                         }
