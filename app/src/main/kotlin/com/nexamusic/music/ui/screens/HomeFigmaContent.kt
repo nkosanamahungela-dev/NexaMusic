@@ -304,7 +304,8 @@ internal fun FigmaTopPickCard(
     artworkKey: String?,
     modifier: Modifier = Modifier,
 ) {
-    val shape = ContinuousRoundedRectangle(20.dp)
+    // Windows Top Picks uses a 12dp Android card corner, not the older oversized Figma radius.
+    val shape = RoundedCornerShape(12.dp)
     val context = LocalContext.current
     val request = remember(thumbnail) {
         ImageRequest.Builder(context).data(thumbnail).crossfade(false).build()
