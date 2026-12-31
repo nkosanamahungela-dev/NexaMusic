@@ -215,15 +215,17 @@ fun HomeHeroCard(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(
-                text = subtitle,
-                style = AppTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.75f),
-                // Windows Home hero captions allow a second line so longer artist
-                // names remain readable instead of being cut off immediately.
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
+            if (subtitle.isNotBlank()) {
+                Text(
+                    text = subtitle,
+                    style = AppTheme.typography.bodyMedium,
+                    color = Color.White.copy(alpha = 0.72f),
+                    // Windows Home hero captions allow a second line so longer artist
+                    // names remain readable instead of being cut off immediately.
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
 
             Row(
                 horizontalArrangement = Arrangement.spacedBy(AppleTokens.ItemGap),
