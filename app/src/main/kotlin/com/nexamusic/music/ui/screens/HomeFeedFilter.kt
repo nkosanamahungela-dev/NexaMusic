@@ -10,10 +10,9 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -24,6 +23,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -62,15 +63,19 @@ internal fun HomeFeedFilterRow(
 
     // Keep Home's filter row aligned with the Windows pill treatment: fixed 34dp
     // capsules, 8dp gaps, and colour-only selection animation.
-    Row(
+    LazyRow(
         modifier = modifier
             .fillMaxWidth()
             .bleedStart(sideInset)
-            .horizontalScroll(scrollState)
             .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal)),
+        contentPadding = PaddingValues(
+            start = LocalPageMetrics.current.gutter + sideInset,
+            end = LocalPageMetrics.current.gutter,
+        ),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        state = androidx.compose.foundation.lazy.rememberLazyListState(),
     ) {
-        Spacer(Modifier.width(LocalPageMetrics.current.gutter + sideInset))
-        chips.forEach { (chip, title) ->
+        items(chips, key = { it.second }) { (chip, title) ->
             val isSelected = chip == selectedChip
             val fill = animateColorAsState(
                 targetValue = if (isSelected) ink else ink.copy(alpha = 0.10f),
@@ -96,9 +101,7 @@ internal fun HomeFeedFilterRow(
                     maxLines = 1,
                 )
             }
-            Spacer(Modifier.width(8.dp))
         }
-        Spacer(Modifier.width(LocalPageMetrics.current.gutter))
     }
 }
 
