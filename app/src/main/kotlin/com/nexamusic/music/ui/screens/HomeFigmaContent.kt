@@ -10,6 +10,7 @@ import com.nexamusic.music.ui.utils.bleedStart
 import com.nexamusic.music.ui.component.sf
 import com.nexamusic.music.ui.component.SymbolIcon
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -209,58 +211,66 @@ internal fun LazyListScope.figmaRail(
  * corners on secondarySystemBackground, red glyph + 15sp body, a 24dp grey close
  * disc top-right and a full-width tinted "Get Started" capsule underneath.
  */
+/**
+ * BitChord-inspired signed-out Home invitation. It stays visible until the
+ * account is connected, so every signed-out Home feed has a clear entry point.
+ *
+ * Visual structure adapted from TeamBitChord/BitChord (GPL-3.0):
+ * https://github.com/TeamBitChord/BitChord
+ */
 @Composable
-internal fun HomeSignInCard(onGetStarted: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
-    val colors = IosTheme.colors
+internal fun HomeSignInCard(
+    onGetStarted: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
-            .clip(ContinuousRoundedRectangle(20.dp))
-            .background(colors.secondarySystemBackground)
-            .padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 16.dp),
-    ) {
-        Row(verticalAlignment = Alignment.Top) {
-            SymbolIcon(symbol = sf("SFMusicNote"), contentDescription = null, size = 44.dp, modifier = Modifier.padding(top = 8.dp).padding(6.dp), tint = colors.systemRed)
-            Text(
-                text = stringResource(R.string.home_sign_in_card_body),
-                fontSize = 15.sp,
-                lineHeight = 20.sp,
-                letterSpacing = (-0.23).sp,
-                fontWeight = FontWeight.Medium,
-                color = colors.label,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 12.dp, top = 8.dp, end = 8.dp),
+            .clip(RoundedCornerShape(22.dp))
+            .background(
+                Brush.linearGradient(
+                    listOf(
+                        Color(0xFF481080),
+                        Color(0xFF8D245F),
+                        Color(0xFFB34B35),
+                    ),
+                ),
             )
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(24.dp)
-                    .clip(CircleShape)
-                    .background(colors.tertiarySystemFill)
-                    .clickable(onClick = onDismiss),
-            ) {
-                SymbolIcon(symbol = sf("SFXmark"), contentDescription = stringResource(R.string.dismiss), size = 10.dp, tint = colors.secondaryLabel)
-            }
-        }
-        Spacer(Modifier.height(14.dp))
-        Box(
-            contentAlignment = Alignment.Center,
+            .padding(horizontal = 20.dp, vertical = 20.dp),
+    ) {
+        Text(
+            text = "Sign in to YouTube Music",
+            fontSize = 26.sp,
+            lineHeight = 31.sp,
+            letterSpacing = (-0.7).sp,
+            fontWeight = FontWeight.ExtraBold,
+            color = Color.White,
+        )
+        Spacer(Modifier.height(16.dp))
+        Row(
             modifier = Modifier
-                .padding(end = 4.dp)
-                .fillMaxWidth()
-                .height(44.dp)
-                .clip(ContinuousRoundedRectangle(12.dp))
-                .background(colors.accent.copy(alpha = 0.12f))
-                .clickable(onClick = onGetStarted),
+                .clip(CircleShape)
+                .background(Color.White)
+                .clickable(onClick = onGetStarted)
+                .padding(horizontal = 17.dp, vertical = 11.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = stringResource(R.string.get_started),
-                fontSize = 15.sp,
-                letterSpacing = (-0.23).sp,
-                fontWeight = FontWeight.SemiBold,
-                color = colors.accent,
+                text = "G",
+                fontSize = 23.sp,
+                lineHeight = 26.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFF4285F4),
+            )
+            Spacer(Modifier.width(10.dp))
+            Text(
+                text = "Sign in with Google",
+                fontSize = 17.sp,
+                lineHeight = 22.sp,
+                letterSpacing = (-0.25).sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.Black,
             )
         }
     }
