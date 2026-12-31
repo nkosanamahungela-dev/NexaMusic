@@ -7,7 +7,6 @@ package com.nexamusic.music.ui.screens
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -53,7 +52,7 @@ internal fun HomeFeedFilterRow(
     moodChips: List<HomePage.Chip>,
     selectedChip: HomePage.Chip?,
     onSelected: (HomePage.Chip?) -> Unit,
-    scrollState: ScrollState,
+    listState: androidx.compose.foundation.lazy.LazyListState,
     modifier: Modifier = Modifier,
     sideInset: androidx.compose.ui.unit.Dp = 0.dp,
 ) {
@@ -73,7 +72,7 @@ internal fun HomeFeedFilterRow(
             end = LocalPageMetrics.current.gutter,
         ),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        state = androidx.compose.foundation.lazy.rememberLazyListState(),
+        state = listState,
     ) {
         items(chips, key = { it.second }) { (chip, title) ->
             val isSelected = chip == selectedChip
