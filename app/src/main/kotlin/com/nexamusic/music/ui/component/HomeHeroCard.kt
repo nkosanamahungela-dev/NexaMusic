@@ -194,24 +194,18 @@ fun HomeHeroCard(
                 .fillMaxHeight(0.48f),
         )
 
-        // Darkening pass, kept separate from the frost so the text keeps its contrast on
-        // a bright cover, and so pre-API-31 (where Modifier.blur no-ops) still gets a
-        // legible title from the gradient alone.
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        0.35f to Color.Transparent,
-                        1f to Color.Black.copy(alpha = 0.78f),
-                    )
-                ),
-        )
-
+        // Match the Windows Home hero: a compact bottom-only gradient band rather
+        // than a full-card dark wash, keeping more of the cover artwork visible.
         Column(
             modifier = Modifier
+                .fillMaxWidth()
                 .align(Alignment.BottomStart)
-                .padding(AppleTokens.Gutter),
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Color.Transparent, Color.Black.copy(alpha = 0.78f)),
+                    ),
+                )
+                .padding(start = 16.dp, end = 16.dp, top = 34.dp, bottom = 14.dp),
         ) {
             Text(
                 text = title,
