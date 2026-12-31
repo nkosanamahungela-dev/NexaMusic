@@ -36,6 +36,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -151,6 +152,8 @@ fun HomeHeroCard(
                 model = request,
                 contentDescription = "$title — $subtitle",
                 contentScale = ContentScale.Crop,
+                placeholder = painterResource(R.drawable.thumbnail_fallback),
+                error = painterResource(R.drawable.thumbnail_fallback),
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer {
