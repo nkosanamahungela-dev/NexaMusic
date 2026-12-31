@@ -7,14 +7,24 @@ package com.nexamusic.music.ui.screens
 
 import androidx.compose.ui.unit.dp
 import androidx.compose.animation.Crossfade
-import androidx.compose.foundation.ScrollState
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -22,31 +32,65 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import coil3.compose.AsyncImage
 import com.nexamusic.music.R
-import com.nexamusic.music.ui.component.ChipsRow
 import com.nexamusic.music.ui.theme.rememberArtworkTint
 import com.music.innertube.pages.HomePage
 
 /** "All" followed by YouTube Music's own chips; null is the unfiltered Home. */
+/**
+ * BitChord-style animated Home filter pills, adapted to NexaMusic's YouTube
+ * category model and existing selection callback.
+ */
 @Composable
 internal fun HomeFeedFilterRow(
     moodChips: List<HomePage.Chip>,
     selectedChip: HomePage.Chip?,
     onSelected: (HomePage.Chip?) -> Unit,
-    scrollState: ScrollState,
+    listState: LazyListState,
     modifier: Modifier = Modifier,
     sideInset: androidx.compose.ui.unit.Dp = 0.dp,
 ) {
-    ChipsRow(
-        chips = listOf<Pair<HomePage.Chip?, String>>(null to stringResource(R.string.filter_all)) +
-            moodChips.map { it to it.title },
-        currentValue = selectedChip,
-        onValueUpdate = onSelected,
-        modifier = modifier,
-        scrollState = scrollState,
-        sideInset = sideInset,
-    )
+    val chips = remember(moodChips) {
+        listOf<Pair<HomePage.Chip?, String>>(null to "All") + moodChips.map { it to it.title }
+    }
+    LazyRow(
+        state = listState,
+        modifier = modifier.fillMaxWidth().padding(bottom = 14.dp),
+        contentPadding = PaddingValues(start = 16.dp + sideInset, end = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        items(chips, key = { it.second }) { (chip, title) ->
+            val selected = chip == selectedChip
+            val ink = androidx.compose.material3.MaterialTheme.colorScheme.onSurface
+            val fill = animateColorAsState(
+                targetValue = if (selected) ink else ink.copy(alpha = 0.10f),
+                label = "homeChipFill",
+            )
+            val label = animateColorAsState(
+                targetValue = if (selected) androidx.compose.material3.MaterialTheme.colorScheme.surface else ink,
+                label = "homeChipLabel",
+            )
+            Box(
+                modifier = Modifier
+                    .height(34.dp)
+                    .clip(CircleShape)
+                    .background(fill.value)
+                    .clickable { onSelected(if (selected) null else chip) }
+                    .padding(horizontal = 16.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                androidx.compose.material3.Text(
+                    text = title,
+                    style = androidx.compose.material3.MaterialTheme.typography.labelLarge,
+                    color = label.value,
+                    maxLines = 1,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+        }
+    }
 }
 
 /**
