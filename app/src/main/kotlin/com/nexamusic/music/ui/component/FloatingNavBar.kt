@@ -386,7 +386,7 @@ private fun AppFloatingNavBarChrome(
                     )
                     val iconScale by animateFloatAsState(
                         targetValue = if (isSelected) 1.08f else 1f,
-                        animationSpec = spring(dampingRatio = 0.72f, stiffness = 450f),
+                        animationSpec = spring(dampingRatio = 0.72f, stiffness = 320f),
                         label = "bitchordTabIconScale",
                     )
                     if (name != null) {
