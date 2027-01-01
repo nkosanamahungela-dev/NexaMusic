@@ -443,11 +443,8 @@ private fun AppFloatingNavBarChrome(
 private val NavInactiveGreyDark = Color(0xFF8E8E93)
 private val NavInactiveGreyLight = Color(0xFF6C6C70)
 
-/** Glyphs that fill their whole viewbox are drawn smaller so every tab reads the same size. */
-private fun Screens.glyphSize() = when (this) {
-    Screens.Explore, Screens.Search -> 28.dp
-    else -> 32.dp
-}
+/** Reserve a 35dp slot so the rendered 80% symbol matches BitChord's 28dp tab glyph. */
+private fun Screens.glyphSize() = 35.dp
 
 /** SF Symbol name for destinations that have one; null keeps the destination's own drawable. */
 internal fun Screens.navSymbol(): String? = when (this) {
