@@ -195,7 +195,8 @@ internal fun SpotlightRow(
     content: LazyListScope.(cardWidth: Dp) -> Unit,
 ) {
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val cardWidth = AppPage.heroCardWidth(maxWidth)
+        // BitChord's Home lead cards use 60% of the row, capped at 280dp, so the next card peeks in.
+        val cardWidth = minOf(maxWidth * 0.60f, 280.dp)
         LazyRow(
             contentPadding = PaddingValues(horizontal = AppPage.Gutter).plusStart(sideInset),
             horizontalArrangement = Arrangement.spacedBy(AppPage.HeroCardGap),
