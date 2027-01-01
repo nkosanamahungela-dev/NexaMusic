@@ -9,11 +9,14 @@ import com.nexamusic.music.ui.component.sf
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Spacer
@@ -25,9 +28,13 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
@@ -46,6 +53,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 import androidx.navigation.NavHostController
 import com.composables.sfsymbols.SfSymbols
 import com.composables.sfsymbols.monochrome.SFChartBar
@@ -138,19 +146,7 @@ fun AppTopBar(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 NexaMusicLogo(size = 38.dp)
                                 Spacer(Modifier.width(14.dp))
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(50))
-                                        .background(Color(0xFF3431A5))
-                                        .padding(horizontal = 13.dp, vertical = 7.dp),
-                                ) {
-                                    Text(
-                                        text = "REPLAY '26  ›",
-                                        style = AppTheme.typography.labelLarge,
-                                        color = Color.White,
-                                        fontWeight = FontWeight.Bold,
-                                    )
-                                }
+                                ReplayYearAnimatedBadge()
                             }
                         } else {
                             // SF Pro Text is wider than Apple's Display face at this size.
@@ -252,4 +248,79 @@ private fun LibraryTopBarActions(navController: NavHostController) {
     }
 
     Spacer(Modifier.width(8.dp))
+}
+
+
+/**
+ * BitChord-inspired Replay badge motion: staggered split-flap letters roll
+ * into view, pause, then roll out and return. The badge remains compact and
+ * clipped so the motion never changes the Home header's layout.
+ */
+@Composable
+private fun ReplayYearAnimatedBadge() {
+    val label = "REPLAY'26"
+    val rollIn = remember { Animatable(0f) }
+    val rollOut = remember { Animatable(0f) }
+    val stagger = 34f
+    val glyphDuration = 280f
+    val outStagger = 24f
+    val outDuration = 210f
+    val inEnd = label.length * stagger + glyphDuration + 130f
+    val outEnd = label.length * outStagger + outDuration
+
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        rollIn.snapTo(0f)
+        rollIn.animateTo(inEnd, tween(inEnd.toInt(), easing = LinearEasing))
+        while (true) {
+            delay(4200)
+            rollOut.animateTo(outEnd, tween(outEnd.toInt(), easing = LinearEasing))
+            rollOut.snapTo(0f)
+            rollIn.snapTo(0f)
+            rollIn.animateTo(inEnd, tween(inEnd.toInt(), easing = LinearEasing))
+        }
+    }
+
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(Color(0xFF3431A5))
+            .clipToBounds()
+            .padding(horizontal = 13.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        label.forEachIndexed { index, character ->
+            val from = if (index % 2 == 0) -1f else 1f
+            Text(
+                text = character.toString(),
+                style = AppTheme.typography.labelLarge,
+                color = Color.White,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                modifier = Modifier.graphicsLayer {
+                    val span = size.height + 5.dp.toPx()
+                    val p = ((rollIn.value - index * stagger) / glyphDuration).coerceIn(0f, 1f)
+                    val q = ((rollOut.value - index * outStagger) / outDuration).coerceIn(0f, 1f)
+                    val eased = 1f - (1f - p) * (1f - p) * (1f - p)
+                    translationY = from * span * (1f - eased) - from * span * q * q
+                    alpha = (p * 2f).coerceIn(0f, 1f) * (1f - q)
+                },
+            )
+        }
+        Spacer(Modifier.width(5.dp))
+        Text(
+            text = "›",
+            style = AppTheme.typography.labelLarge,
+            color = Color.White,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.graphicsLayer {
+                val p = ((rollIn.value - label.length * stagger - glyphDuration / 2f) / 130f).coerceIn(0f, 1f)
+                val q = (rollOut.value / outDuration).coerceIn(0f, 1f)
+                val scale = (0.65f + 0.35f * p) * (1f - q)
+                scaleX = scale
+                scaleY = scale
+                alpha = p * (1f - q)
+            },
+        )
+    }
 }
