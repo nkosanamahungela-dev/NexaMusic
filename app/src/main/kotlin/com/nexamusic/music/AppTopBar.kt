@@ -251,30 +251,26 @@ private fun LibraryTopBarActions(navController: NavHostController) {
 
 
 /**
- * BitChord-inspired Replay badge motion: staggered split-flap letters roll
- * into view, pause, then roll out and return. The badge remains compact and
- * clipped so the motion never changes the Home header's layout.
+ * Replay badge adapted from BitChord's ReplayYearButton motion.
+ * NexaMusic keeps its existing badge colours and navigation action.
  */
 @Composable
 private fun ReplayYearAnimatedBadge() {
-    val label = "REPLAY'26"
+    val glyphs = "REPLAY'26"
     val rollIn = remember { Animatable(0f) }
     val rollOut = remember { Animatable(0f) }
-    val stagger = 34f
-    val glyphDuration = 280f
-    val outStagger = 24f
-    val outDuration = 210f
-    val inEnd = label.length * stagger + glyphDuration + 130f
-    val outEnd = label.length * outStagger + outDuration
+    val inEnd = glyphs.length * REPLAY_GLYPH_STAGGER + REPLAY_GLYPH_MS + REPLAY_PLAY_MS
+    val outEnd = glyphs.length * REPLAY_OUT_STAGGER + REPLAY_OUT_MS
 
-    androidx.compose.runtime.LaunchedEffect(Unit) {
+    androidx.compose.runtime.LaunchedEffect(glyphs) {
+        rollOut.snapTo(0f)
         rollIn.snapTo(0f)
         rollIn.animateTo(inEnd, tween(inEnd.toInt(), easing = LinearEasing))
         while (true) {
-            delay(4200)
+            delay(REPLAY_LOOP_PAUSE_MS)
             rollOut.animateTo(outEnd, tween(outEnd.toInt(), easing = LinearEasing))
-            rollOut.snapTo(0f)
             rollIn.snapTo(0f)
+            rollOut.snapTo(0f)
             rollIn.animateTo(inEnd, tween(inEnd.toInt(), easing = LinearEasing))
         }
     }
@@ -288,21 +284,19 @@ private fun ReplayYearAnimatedBadge() {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
-        label.forEachIndexed { index, character ->
+        glyphs.forEachIndexed { index, character ->
             val from = if (index % 2 == 0) -1f else 1f
             Text(
                 text = character.toString(),
                 style = AppTheme.typography.labelLarge,
                 color = Color.White,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.Black,
                 maxLines = 1,
                 modifier = Modifier.graphicsLayer {
-                    val span = size.height + 5.dp.toPx()
-                    val p = ((rollIn.value - index * stagger) / glyphDuration).coerceIn(0f, 1f)
-                    val q = ((rollOut.value - index * outStagger) / outDuration).coerceIn(0f, 1f)
-                    val eased = 1f - (1f - p) * (1f - p) * (1f - p)
-                    translationY = from * span * (1f - eased) - from * span * q * q
-                    alpha = (p * 2f).coerceIn(0f, 1f) * (1f - q)
+                    val span = size.height + 4.dp.toPx()
+                    val p = replayWindow(rollIn.value, index * REPLAY_GLYPH_STAGGER, REPLAY_GLYPH_MS)
+                    val q = replayWindow(rollOut.value, index * REPLAY_OUT_STAGGER, REPLAY_OUT_MS)
+                    translationY = from * span * (1f - replayBackOut(p)) - from * span * q * q
                 },
             )
         }
@@ -313,13 +307,34 @@ private fun ReplayYearAnimatedBadge() {
             color = Color.White,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.graphicsLayer {
-                val p = ((rollIn.value - label.length * stagger - glyphDuration / 2f) / 130f).coerceIn(0f, 1f)
-                val q = (rollOut.value / outDuration).coerceIn(0f, 1f)
-                val scale = (0.65f + 0.35f * p) * (1f - q)
+                val p = replayWindow(
+                    rollIn.value,
+                    glyphs.length * REPLAY_GLYPH_STAGGER + REPLAY_GLYPH_MS / 2f,
+                    REPLAY_PLAY_MS,
+                )
+                val q = replayWindow(rollOut.value, 0f, REPLAY_OUT_MS)
+                val scale = (0.6f + 0.4f * replayBackOut(p)) * (1f - q)
                 scaleX = scale
                 scaleY = scale
-                alpha = p * (1f - q)
+                alpha = (p * 2f).coerceAtMost(1f) * (1f - q)
             },
         )
     }
 }
+
+private fun replayWindow(time: Float, start: Float, duration: Float): Float =
+    ((time - start) / duration).coerceIn(0f, 1f)
+
+private fun replayBackOut(value: Float): Float {
+    val c1 = 1.9f
+    val c3 = c1 + 1f
+    val shifted = value - 1f
+    return 1f + c3 * shifted * shifted * shifted + c1 * shifted * shifted
+}
+
+private const val REPLAY_GLYPH_STAGGER = 45f
+private const val REPLAY_GLYPH_MS = 380f
+private const val REPLAY_PLAY_MS = 300f
+private const val REPLAY_OUT_STAGGER = 30f
+private const val REPLAY_OUT_MS = 240f
+private const val REPLAY_LOOP_PAUSE_MS = 5_000L
