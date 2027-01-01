@@ -111,8 +111,8 @@ private val NavBarShape = com.nexamusic.music.ui.component.shapes.NavContinuousC
 // Keep search mode the same height as the expanded tab row.
 private val NavBarSearchBarHeight = 48.dp
 
-// Open tab row height: 32dp glyph, label and the selector's inset.
-private val NavBarRowHeight = 68.dp
+// BitChord's expanded floating bar measures 62dp: 28dp glyphs, 6.5dp vertical padding and the inset.
+private val NavBarRowHeight = 62.dp
 
 // Let the player and tab icons clear before opening the keyboard.
 private const val KeyboardOpenDelayMs = 260L
